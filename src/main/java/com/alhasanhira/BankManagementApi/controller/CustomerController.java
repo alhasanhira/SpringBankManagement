@@ -4,6 +4,7 @@ import com.alhasanhira.BankManagementApi.dto.CustomerRegistrationRequest;
 import com.alhasanhira.BankManagementApi.dto.CustomerResponse;
 import com.alhasanhira.BankManagementApi.model.Customer;
 import com.alhasanhira.BankManagementApi.service.CustomerService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
@@ -18,7 +19,7 @@ public class CustomerController {
     }
 
     @PostMapping
-    public CustomerResponse registerCustomer(@RequestBody CustomerRegistrationRequest request) {
+    public CustomerResponse registerCustomer(@Valid @RequestBody CustomerRegistrationRequest request) {
         Customer customer = customerService.registerCustomer(
                 request.getName(),
                 request.getEmail(),

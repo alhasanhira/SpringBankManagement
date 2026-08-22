@@ -1,9 +1,17 @@
 package com.alhasanhira.BankManagementApi.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
 public class CustomerRegistrationRequest {
+    @NotBlank
     private String name;
+    @NotBlank
+    @Email
     private String email;
+    @NotBlank
     private String phone;
+    @NotBlank
     private String address;
 
     public String getName() { return name; }
