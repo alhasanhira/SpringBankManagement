@@ -10,7 +10,7 @@ public class Customer {
     private final String email;
     private final String phone;
     private final String address;
-//    private final List<BankAccount> accounts = new ArrayList<>();
+    private final List<BankAccount> accounts = new ArrayList<>();
 
     public Customer(String name, String email, String phone, String address) {
         this.name = name;
@@ -26,11 +26,11 @@ public class Customer {
     public String getEmail() { return email; }
     public String getPhone() { return phone; }
     public String getAddress() { return address; }
-//    public List<BankAccount> getAccounts() { return accounts; }
+    public List<BankAccount> getAccounts() { return accounts; }
 
-//    public void addAccount(BankAccount account) {
-//        accounts.add(account);
-//    }
+    public void addAccount(BankAccount account) {
+        accounts.add(account);
+    }
 
     @Override
     public String toString() {
