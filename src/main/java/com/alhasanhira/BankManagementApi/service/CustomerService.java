@@ -1,5 +1,6 @@
 package com.alhasanhira.BankManagementApi.service;
 
+import com.alhasanhira.BankManagementApi.exception.CustomerNotFoundException;
 import com.alhasanhira.BankManagementApi.model.Customer;
 import com.alhasanhira.BankManagementApi.repository.Repository;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,10 @@ public class CustomerService {
     }
 
     public Customer findCustomer(String customerId) {
-        return customerRepository.findById(customerId);
+        Customer customer = customerRepository.findById(customerId);
+        if (customer == null) {
+            throw new CustomerNotFoundException(customerId);
+        }
+        return customer;
     }
 }

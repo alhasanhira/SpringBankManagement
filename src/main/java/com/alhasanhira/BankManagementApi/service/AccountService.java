@@ -2,6 +2,7 @@ package com.alhasanhira.BankManagementApi.service;
 
 import com.alhasanhira.BankManagementApi.enums.AccountType;
 import com.alhasanhira.BankManagementApi.enums.TransactionType;
+import com.alhasanhira.BankManagementApi.exception.AccountNotFoundException;
 import com.alhasanhira.BankManagementApi.model.*;
 import com.alhasanhira.BankManagementApi.repository.Repository;
 import org.springframework.stereotype.Service;
@@ -20,7 +21,11 @@ public class AccountService {
     }
 
     public BankAccount findAccount(String accountNumber) {
-        return accountRepository.findById(accountNumber);
+        BankAccount account = accountRepository.findById(accountNumber);
+        if (account == null) {
+            throw new AccountNotFoundException(accountNumber);
+        }
+        return account;
     }
 
     public Collection<BankAccount> getAllAccounts() {
@@ -29,9 +34,6 @@ public class AccountService {
 
     public BankAccount openAccount(String customerId, AccountType type, LocalDate maturityDate) {
         Customer customer = customerService.findCustomer(customerId);
-        if (customer == null) {
-            throw new IllegalArgumentException("Customer not found: " + customerId);
-        }
 
         BankAccount account = switch (type) {
             case SAVINGS -> new SavingsAccount(customer, 0.03);
@@ -47,14 +49,12 @@ public class AccountService {
 
     public Collection<BankAccount> getAccountsByCustomer(String customerId) {
         Customer customer = customerService.findCustomer(customerId);
-        if (customer == null) {
-            throw new IllegalArgumentException("Customer not found: " + customerId);
-        }
+
         return customer.getAccounts();
     }
 
     public Transaction applyTransaction(String accountNumber, TransactionType type, double amount) {
-        BankAccount account = getAccountOrThrow(accountNumber);
+        BankAccount account = findAccount(accountNumber);
 
         switch (type) {
             case DEPOSIT -> account.deposit(amount);
@@ -67,7 +67,7 @@ public class AccountService {
     }
 
     public Transaction applyInterest(String accountNumber) {
-        BankAccount account = getAccountOrThrow(accountNumber);
+        BankAccount account = findAccount(accountNumber);
         account.applyInterest();
 
         List<Transaction> history = account.getTransactionHistory();
@@ -75,14 +75,6 @@ public class AccountService {
     }
 
     public List<Transaction> getTransactions(String accountNumber) {
-        return getAccountOrThrow(accountNumber).getTransactionHistory();
-    }
-
-    private BankAccount getAccountOrThrow(String accountNumber) {
-        BankAccount account = accountRepository.findById(accountNumber);
-        if (account == null) {
-            throw new IllegalArgumentException("Account not found: " + accountNumber);
-        }
-        return account;
+        return findAccount(accountNumber).getTransactionHistory();
     }
 }
