@@ -38,7 +38,7 @@ public class CustomerController {
     }
 
     @GetMapping("/{customerId}")
-    public CustomerResponse getCustomer(@PathVariable String customerId) {
+    public CustomerResponse getCustomer(@PathVariable Long customerId) {
         return CustomerResponse.from(customerService.findCustomer(customerId));
     }
 }

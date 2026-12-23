@@ -2,29 +2,41 @@ package com.alhasanhira.BankManagementApi.model;
 
 import com.alhasanhira.BankManagementApi.enums.TransactionType;
 import com.alhasanhira.BankManagementApi.exception.InsufficientFundsException;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
+@Entity
+@Table(name = "accounts")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "account_type")
 public abstract class BankAccount {
-    private static int accountCounter = 1000;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    private final String accountNumber;
+    @Column(name = "account_number", nullable = false, unique = true)
+    private String accountNumber;
+
+    @Column(nullable = false)
     private double balance;
-    private final Customer owner;
-    private final List<Transaction> transactionHistory = new ArrayList<>();
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer owner;
+
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "account_id")
+    private List<Transaction> transactionHistory = new ArrayList<>();
+
+    protected BankAccount() { }
 
     public BankAccount(Customer owner) {
         this.owner = owner;
-        accountCounter++;
-        this.accountNumber = "ACC" + accountCounter;
+        this.accountNumber = "ACC" + ThreadLocalRandom.current().nextLong(1_000_000_000L, 10_000_000_000L);
     }
-
-    public String getAccountNumber() { return accountNumber; }
-    public double getBalance() { return balance; }
-    public Customer getOwner() { return owner; }
-    public abstract String getAccountType();
-    public List<Transaction> getTransactionHistory() { return transactionHistory; }
 
     public void deposit(double amount) {
         balance += amount;
@@ -40,14 +52,6 @@ public abstract class BankAccount {
         transactionHistory.add(new Transaction(TransactionType.WITHDRAW, amount, balance));
     }
 
-    protected void afterDeposit(double amount) {
-        // hook — default does nothing; subclasses override to react to a deposit
-    }
-
-    protected void setBalance(double balance) {
-        this.balance = balance;
-    }
-
     public void applyInterest() {
         throw new UnsupportedOperationException(
                 "Interest is not supported for " + getAccountType() + " accounts");
@@ -57,4 +61,20 @@ public abstract class BankAccount {
         balance += amount;
         transactionHistory.add(new Transaction(TransactionType.INTEREST, amount, balance));
     }
+
+    protected void afterDeposit(double amount) {
+        // hook: subclasses can react to a deposit
+    }
+
+    protected void setBalance(double balance) {
+        this.balance = balance;
+    }
+
+    public abstract String getAccountType();
+
+    public Long getId() { return id; }
+    public String getAccountNumber() { return accountNumber; }
+    public double getBalance() { return balance; }
+    public Customer getOwner() { return owner; }
+    public List<Transaction> getTransactionHistory() { return transactionHistory; }
 }

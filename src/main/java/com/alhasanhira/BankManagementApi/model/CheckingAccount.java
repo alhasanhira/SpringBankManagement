@@ -2,9 +2,17 @@ package com.alhasanhira.BankManagementApi.model;
 
 import com.alhasanhira.BankManagementApi.enums.TransactionType;
 import com.alhasanhira.BankManagementApi.exception.InsufficientFundsException;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 
+@Entity
+@DiscriminatorValue("CHECKING")
 public class CheckingAccount extends BankAccount {
-    private final double overdraftLimit;
+    @Column(name = "overdraft_limit")
+    private double overdraftLimit;
+
+    protected CheckingAccount() { }
 
     public CheckingAccount(Customer owner, double overdraftLimit) {
         super(owner);

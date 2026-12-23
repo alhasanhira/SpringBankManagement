@@ -1,27 +1,39 @@
 package com.alhasanhira.BankManagementApi.model;
 
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "customers")
 public class Customer {
-    private static int customerCounter = 100;
-    private final String id;
-    private final String name;
-    private final String email;
-    private final String phone;
-    private final String address;
-    private final List<BankAccount> accounts = new ArrayList<>();
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
+    private String email;
+
+    private String phone;
+    private String address;
+
+    @OneToMany(mappedBy = "owner")
+    private List<BankAccount> accounts = new ArrayList<>();
+
+    protected Customer() { }   // JPA needs a no-argument constructor
 
     public Customer(String name, String email, String phone, String address) {
         this.name = name;
         this.email = email;
         this.phone = phone;
         this.address = address;
-        customerCounter++;
-        this.id = "CUST" + customerCounter;
     }
 
-    public String getId() { return id; }
+    public Long getId() { return id; }
     public String getName() { return name; }
     public String getEmail() { return email; }
     public String getPhone() { return phone; }

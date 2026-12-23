@@ -11,12 +11,12 @@ public class AccountResponse {
     private final String accountNumber;
     private final String accountType;
     private final double balance;
-    private final String ownerId;
+    private final Long ownerId;
     private final String ownerName;
     private final LocalDate maturityDate;
 
     public AccountResponse(String accountNumber, String accountType, double balance,
-                           String ownerId, String ownerName, LocalDate maturityDate) {
+                           Long ownerId, String ownerName, LocalDate maturityDate) {
         this.accountNumber = accountNumber;
         this.accountType = accountType;
         this.balance = balance;
@@ -43,7 +43,7 @@ public class AccountResponse {
     public String getAccountNumber() { return accountNumber; }
     public String getAccountType() { return accountType; }
     public double getBalance() { return balance; }
-    public String getOwnerId() { return ownerId; }
+    public Long getOwnerId() { return ownerId; }
     public String getOwnerName() { return ownerName; }
     public LocalDate getMaturityDate() { return maturityDate; }
 }

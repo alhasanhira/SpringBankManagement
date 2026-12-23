@@ -27,7 +27,7 @@ public class AccountController {
     }
 
     @GetMapping
-    public List<AccountResponse> getAccounts(@RequestParam(required = false) String customerId) {
+    public List<AccountResponse> getAccounts(@RequestParam(required = false) Long customerId) {
         Collection<BankAccount> accounts = (customerId == null)
                 ? accountService.getAllAccounts()
                 : accountService.getAccountsByCustomer(customerId);

@@ -5,13 +5,13 @@ import com.alhasanhira.BankManagementApi.model.Customer;
 
 @JsonPropertyOrder({"id", "name", "email", "phone", "address"})
 public class CustomerResponse {
-    private final String id;
+    private final Long id;
     private final String name;
     private final String email;
     private final String phone;
     private final String address;
 
-    public CustomerResponse(String id, String name, String email, String phone, String address) {
+    public CustomerResponse(Long id, String name, String email, String phone, String address) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -29,7 +29,7 @@ public class CustomerResponse {
         );
     }
 
-    public String getId() { return id; }
+    public Long getId() { return id; }
     public String getName() { return name; }
     public String getEmail() { return email; }
     public String getPhone() { return phone; }

@@ -1,15 +1,32 @@
 package com.alhasanhira.BankManagementApi.model;
 
 import com.alhasanhira.BankManagementApi.enums.TransactionType;
+import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+@Entity
+@Table(name = "transactions")
 public class Transaction {
-    private final TransactionType type;
-    private final double amount;
-    private final LocalDateTime timestamp;
-    private final double balanceAfter;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TransactionType type;
+
+    @Column(nullable = false)
+    private double amount;
+
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime timestamp;
+
+    @Column(name = "balance_after", nullable = false)
+    private double balanceAfter;
+
+    protected Transaction() { }
 
     public Transaction(TransactionType type, double amount, double balanceAfter) {
         this.type = type;
@@ -18,6 +35,7 @@ public class Transaction {
         this.timestamp = LocalDateTime.now();
     }
 
+    public Long getId() { return id; }
     public TransactionType getType() { return type; }
     public double getAmount() { return amount; }
     public LocalDateTime getTimestamp() { return timestamp; }

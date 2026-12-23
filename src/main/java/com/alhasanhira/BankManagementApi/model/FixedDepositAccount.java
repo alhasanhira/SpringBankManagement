@@ -1,12 +1,22 @@
 package com.alhasanhira.BankManagementApi.model;
 
 import com.alhasanhira.BankManagementApi.exception.AccountLockedException;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 
 import java.time.LocalDate;
 
+@Entity
+@DiscriminatorValue("FIXED_DEPOSIT")
 public class FixedDepositAccount extends BankAccount {
-    private final double interestRate;
-    private final LocalDate maturityDate;
+    @Column(name = "deposit_interest_rate")
+    private double interestRate;
+
+    @Column(name = "maturity_date")
+    private LocalDate maturityDate;
+
+    protected FixedDepositAccount() { }
 
     public FixedDepositAccount(Customer owner, double interestRate, LocalDate maturityDate) {
         super(owner);
@@ -30,9 +40,10 @@ public class FixedDepositAccount extends BankAccount {
         recordInterest(getBalance() * interestRate);
     }
 
+    public LocalDate getMaturityDate() { return maturityDate; }
+
     @Override
     public String getAccountType() {
         return "Fixed Deposit";
     }
-    public LocalDate getMaturityDate() { return maturityDate; }
 }

@@ -2,30 +2,29 @@ package com.alhasanhira.BankManagementApi.service;
 
 import com.alhasanhira.BankManagementApi.exception.CustomerNotFoundException;
 import com.alhasanhira.BankManagementApi.model.Customer;
-import com.alhasanhira.BankManagementApi.repository.Repository;
+import com.alhasanhira.BankManagementApi.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.Collection;
+import java.util.List;
 
 @Service
 public class CustomerService {
-    private final Repository<Customer, String> customerRepository = new Repository<>();
+    private final CustomerRepository customerRepository;
+
+    public CustomerService(CustomerRepository customerRepository) {
+        this.customerRepository = customerRepository;
+    }
 
     public Customer registerCustomer(String name, String email, String phone, String address) {
-        Customer customer = new Customer(name, email, phone, address);
-        customerRepository.save(customer.getId(), customer);
-        return customer;
+        return customerRepository.save(new Customer(name, email, phone, address));
     }
 
-    public Collection<Customer> getAllCustomers() {
+    public Customer findCustomer(Long id) {
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new CustomerNotFoundException(id));
+    }
+
+    public List<Customer> getAllCustomers() {
         return customerRepository.findAll();
-    }
-
-    public Customer findCustomer(String customerId) {
-        Customer customer = customerRepository.findById(customerId);
-        if (customer == null) {
-            throw new CustomerNotFoundException(customerId);
-        }
-        return customer;
     }
 }

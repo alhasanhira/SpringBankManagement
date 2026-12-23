@@ -4,35 +4,34 @@ import com.alhasanhira.BankManagementApi.enums.AccountType;
 import com.alhasanhira.BankManagementApi.enums.TransactionType;
 import com.alhasanhira.BankManagementApi.exception.AccountNotFoundException;
 import com.alhasanhira.BankManagementApi.model.*;
-import com.alhasanhira.BankManagementApi.repository.Repository;
+import com.alhasanhira.BankManagementApi.repository.AccountRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.Collection;
 import java.util.List;
 
 @Service
 public class AccountService {
-    private final Repository<BankAccount, String> accountRepository = new Repository<>();
+    private final AccountRepository accountRepository;
     private final CustomerService customerService;
 
-    public AccountService(CustomerService customerService) {
+    public AccountService(AccountRepository accountRepository, CustomerService customerService) {
+        this.accountRepository = accountRepository;
         this.customerService = customerService;
     }
 
     public BankAccount findAccount(String accountNumber) {
-        BankAccount account = accountRepository.findById(accountNumber);
-        if (account == null) {
-            throw new AccountNotFoundException(accountNumber);
-        }
-        return account;
+        return accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new AccountNotFoundException(accountNumber));
     }
 
-    public Collection<BankAccount> getAllAccounts() {
+    public List<BankAccount> getAllAccounts() {
         return accountRepository.findAll();
     }
 
-    public BankAccount openAccount(String customerId, AccountType type, LocalDate maturityDate) {
+    @Transactional
+    public BankAccount openAccount(Long customerId, AccountType type, LocalDate maturityDate) {
         Customer customer = customerService.findCustomer(customerId);
 
         BankAccount account = switch (type) {
@@ -42,17 +41,15 @@ public class AccountService {
                     maturityDate != null ? maturityDate : LocalDate.now().plusYears(1));
         };
 
-        customer.addAccount(account);
-        accountRepository.save(account.getAccountNumber(), account);
-        return account;
+        return accountRepository.save(account);
     }
 
-    public Collection<BankAccount> getAccountsByCustomer(String customerId) {
-        Customer customer = customerService.findCustomer(customerId);
-
-        return customer.getAccounts();
+    public List<BankAccount> getAccountsByCustomer(Long customerId) {
+        customerService.findCustomer(customerId);   // 404 if the customer doesn't exist
+        return accountRepository.findByOwnerId(customerId);
     }
 
+    @Transactional
     public Transaction applyTransaction(String accountNumber, TransactionType type, double amount) {
         BankAccount account = findAccount(accountNumber);
 
@@ -62,19 +59,22 @@ public class AccountService {
             case INTEREST -> throw new IllegalArgumentException("Interest cannot be added manually");
         }
 
-        List<Transaction> history = account.getTransactionHistory();
-        return history.get(history.size() - 1);
-    }
-
-    public Transaction applyInterest(String accountNumber) {
-        BankAccount account = findAccount(accountNumber);
-        account.applyInterest();
-
-        List<Transaction> history = account.getTransactionHistory();
-        return history.get(history.size() - 1);
+        return lastTransaction(account);
     }
 
     public List<Transaction> getTransactions(String accountNumber) {
         return findAccount(accountNumber).getTransactionHistory();
+    }
+
+    @Transactional
+    public Transaction applyInterest(String accountNumber) {
+        BankAccount account = findAccount(accountNumber);
+        account.applyInterest();
+        return lastTransaction(account);
+    }
+
+    private Transaction lastTransaction(BankAccount account) {
+        List<Transaction> history = account.getTransactionHistory();
+        return history.get(history.size() - 1);
     }
 }
