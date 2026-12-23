@@ -47,4 +47,14 @@ public abstract class BankAccount {
     protected void setBalance(double balance) {
         this.balance = balance;
     }
+
+    public void applyInterest() {
+        throw new UnsupportedOperationException(
+                "Interest is not supported for " + getAccountType() + " accounts");
+    }
+
+    protected void recordInterest(double amount) {
+        balance += amount;
+        transactionHistory.add(new Transaction(TransactionType.INTEREST, amount, balance));
+    }
 }

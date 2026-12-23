@@ -66,6 +66,14 @@ public class AccountService {
         return history.get(history.size() - 1);
     }
 
+    public Transaction applyInterest(String accountNumber) {
+        BankAccount account = getAccountOrThrow(accountNumber);
+        account.applyInterest();
+
+        List<Transaction> history = account.getTransactionHistory();
+        return history.get(history.size() - 1);
+    }
+
     public List<Transaction> getTransactions(String accountNumber) {
         return getAccountOrThrow(accountNumber).getTransactionHistory();
     }

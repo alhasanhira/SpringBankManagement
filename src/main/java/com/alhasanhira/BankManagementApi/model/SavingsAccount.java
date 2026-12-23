@@ -8,9 +8,9 @@ public class SavingsAccount extends BankAccount {
         this.interestRate = interestRate;
     }
 
-    public void addInterest() {
-        double interest = getBalance() * interestRate;
-        deposit(interest);
+    @Override
+    public void applyInterest() {
+        recordInterest(getBalance() * interestRate);
     }
 
     @Override

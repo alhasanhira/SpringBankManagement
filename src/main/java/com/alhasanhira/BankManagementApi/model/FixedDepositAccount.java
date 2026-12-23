@@ -22,9 +22,12 @@ public class FixedDepositAccount extends BankAccount {
         super.withdraw(amount);
     }
 
-    public void payMaturityInterest() {
-        double interest = getBalance() * interestRate;
-        deposit(interest);
+    @Override
+    public void applyInterest() {
+        if (LocalDate.now().isBefore(maturityDate)) {
+            throw new AccountLockedException("Interest is paid at maturity: " + maturityDate);
+        }
+        recordInterest(getBalance() * interestRate);
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.alhasanhira.BankManagementApi.controller;
 
 import com.alhasanhira.BankManagementApi.dto.AccountResponse;
 import com.alhasanhira.BankManagementApi.dto.OpenAccountRequest;
+import com.alhasanhira.BankManagementApi.dto.TransactionResponse;
 import com.alhasanhira.BankManagementApi.model.BankAccount;
 import com.alhasanhira.BankManagementApi.service.AccountService;
 import jakarta.validation.Valid;
@@ -39,5 +40,10 @@ public class AccountController {
     @GetMapping("/{accountNumber}")
     public AccountResponse getAccount(@PathVariable String accountNumber) {
         return AccountResponse.from(accountService.findAccount(accountNumber));
+    }
+
+    @PostMapping("/{accountNumber}/interest")
+    public TransactionResponse applyInterest(@PathVariable String accountNumber) {
+        return TransactionResponse.from(accountService.applyInterest(accountNumber));
     }
 }
