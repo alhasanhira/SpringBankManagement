@@ -27,7 +27,7 @@ public class AccountService {
         return accountRepository.findAll();
     }
 
-    public BankAccount openAccount(String customerId, AccountType type) {
+    public BankAccount openAccount(String customerId, AccountType type, LocalDate maturityDate) {
         Customer customer = customerService.findCustomer(customerId);
         if (customer == null) {
             throw new IllegalArgumentException("Customer not found: " + customerId);
@@ -36,7 +36,8 @@ public class AccountService {
         BankAccount account = switch (type) {
             case SAVINGS -> new SavingsAccount(customer, 0.03);
             case CHECKING -> new CheckingAccount(customer, 100);
-            case FIXED_DEPOSIT -> new FixedDepositAccount(customer, 0.05, LocalDate.now().plusYears(1));
+            case FIXED_DEPOSIT -> new FixedDepositAccount(customer, 0.05,
+                    maturityDate != null ? maturityDate : LocalDate.now().plusYears(1));
         };
 
         customer.addAccount(account);

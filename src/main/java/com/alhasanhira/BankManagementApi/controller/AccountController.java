@@ -21,7 +21,7 @@ public class AccountController {
 
     @PostMapping
     public AccountResponse openAccount(@Valid @RequestBody OpenAccountRequest request) {
-        BankAccount account = accountService.openAccount(request.getCustomerId(), request.getType());
+        BankAccount account = accountService.openAccount(request.getCustomerId(), request.getType(), request.getMaturityDate());
         return AccountResponse.from(account);
     }
 

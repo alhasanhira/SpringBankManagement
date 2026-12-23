@@ -31,4 +31,5 @@ public class FixedDepositAccount extends BankAccount {
     public String getAccountType() {
         return "Fixed Deposit";
     }
+    public LocalDate getMaturityDate() { return maturityDate; }
 }
