@@ -2,16 +2,21 @@ package com.alhasanhira.BankManagementApi.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 public class CustomerRegistrationRequest {
-    @NotBlank
+    @NotBlank(message = "Name is required")
+    @Pattern(regexp = "^[a-zA-Z ]+$", message = "Name must contain only letters")
     private String name;
-    @NotBlank
-    @Email
+
+    @NotBlank(message = "Email is required")
+    @Email(message = "Email must be a valid email address")
     private String email;
-    @NotBlank
+
+    @NotBlank(message = "Phone is required")
     private String phone;
-    @NotBlank
+
+    @NotBlank(message = "Address is required")
     private String address;
 
     public String getName() { return name; }
