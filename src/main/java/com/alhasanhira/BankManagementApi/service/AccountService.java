@@ -1,12 +1,14 @@
 package com.alhasanhira.BankManagementApi.service;
 
 import com.alhasanhira.BankManagementApi.enums.AccountType;
+import com.alhasanhira.BankManagementApi.enums.TransactionType;
 import com.alhasanhira.BankManagementApi.model.*;
 import com.alhasanhira.BankManagementApi.repository.Repository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.List;
 
 @Service
 public class AccountService {
@@ -48,5 +50,30 @@ public class AccountService {
             throw new IllegalArgumentException("Customer not found: " + customerId);
         }
         return customer.getAccounts();
+    }
+
+    public Transaction applyTransaction(String accountNumber, TransactionType type, double amount) {
+        BankAccount account = getAccountOrThrow(accountNumber);
+
+        switch (type) {
+            case DEPOSIT -> account.deposit(amount);
+            case WITHDRAW -> account.withdraw(amount);
+            case INTEREST -> throw new IllegalArgumentException("Interest cannot be added manually");
+        }
+
+        List<Transaction> history = account.getTransactionHistory();
+        return history.get(history.size() - 1);
+    }
+
+    public List<Transaction> getTransactions(String accountNumber) {
+        return getAccountOrThrow(accountNumber).getTransactionHistory();
+    }
+
+    private BankAccount getAccountOrThrow(String accountNumber) {
+        BankAccount account = accountRepository.findById(accountNumber);
+        if (account == null) {
+            throw new IllegalArgumentException("Account not found: " + accountNumber);
+        }
+        return account;
     }
 }
