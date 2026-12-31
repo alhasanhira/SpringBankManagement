@@ -68,10 +68,15 @@ public class AccountService {
     }
 
     @Transactional
-    public Transaction applyInterest(String accountNumber) {
-        BankAccount account = findAccount(accountNumber);
-        account.applyInterest();
-        return lastTransaction(account);
+    public int applyDueInterest() {
+        int credited = 0;
+        for (BankAccount account : accountRepository.findAll()) {
+            if (account.isInterestDue()) {
+                account.applyInterest();
+                credited++;
+            }
+        }
+        return credited;
     }
 
     private Transaction lastTransaction(BankAccount account) {

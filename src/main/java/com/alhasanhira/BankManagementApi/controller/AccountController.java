@@ -41,9 +41,4 @@ public class AccountController {
     public AccountResponse getAccount(@PathVariable String accountNumber) {
         return AccountResponse.from(accountService.findAccount(accountNumber));
     }
-
-    @PostMapping("/{accountNumber}/interest")
-    public TransactionResponse applyInterest(@PathVariable String accountNumber) {
-        return TransactionResponse.from(accountService.applyInterest(accountNumber));
-    }
 }

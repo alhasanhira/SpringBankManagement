@@ -5,6 +5,7 @@ import com.alhasanhira.BankManagementApi.exception.InsufficientFundsException;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -32,6 +33,9 @@ public abstract class BankAccount {
     @JoinColumn(name = "account_id")
     private List<Transaction> transactionHistory = new ArrayList<>();
 
+    @Column(name = "last_interest_date")
+    private LocalDate lastInterestDate;
+
     protected BankAccount() { }
 
     public BankAccount(Customer owner) {
@@ -58,9 +62,14 @@ public abstract class BankAccount {
                 "Interest is not supported for " + getAccountType() + " accounts");
     }
 
+    public boolean isInterestDue() {
+        return false;
+    }
+
     protected void recordInterest(BigDecimal amount) {
         balance = balance.add(amount);
         transactionHistory.add(new Transaction(TransactionType.INTEREST, amount, balance));
+        lastInterestDate = LocalDate.now();
     }
 
     protected void afterDeposit(BigDecimal amount) {
@@ -78,4 +87,5 @@ public abstract class BankAccount {
     public BigDecimal getBalance() { return balance; }
     public Customer getOwner() { return owner; }
     public List<Transaction> getTransactionHistory() { return transactionHistory; }
+    public LocalDate getLastInterestDate() { return lastInterestDate; }
 }

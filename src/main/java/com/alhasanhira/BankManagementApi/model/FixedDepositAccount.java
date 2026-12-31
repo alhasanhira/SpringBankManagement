@@ -35,9 +35,17 @@ public class FixedDepositAccount extends BankAccount {
     }
 
     @Override
+    public boolean isInterestDue() {
+        return !LocalDate.now().isBefore(maturityDate) && getLastInterestDate() == null;
+    }
+
+    @Override
     public void applyInterest() {
         if (LocalDate.now().isBefore(maturityDate)) {
             throw new AccountLockedException("Interest is paid at maturity: " + maturityDate);
+        }
+        if (getLastInterestDate() != null) {
+            throw new IllegalStateException("Maturity interest was already paid");
         }
         recordInterest(getBalance().multiply(interestRate).setScale(2, RoundingMode.HALF_EVEN));
     }
