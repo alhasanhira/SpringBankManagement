@@ -3,16 +3,17 @@ package com.alhasanhira.BankManagementApi.dto;
 import com.alhasanhira.BankManagementApi.enums.TransactionType;
 import com.alhasanhira.BankManagementApi.model.Transaction;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class TransactionResponse {
     private final TransactionType type;
-    private final double amount;
+    private final BigDecimal amount;
     private final LocalDateTime timestamp;
-    private final double balanceAfter;
+    private final BigDecimal balanceAfter;
 
-    public TransactionResponse(TransactionType type, double amount,
-                               LocalDateTime timestamp, double balanceAfter) {
+    public TransactionResponse(TransactionType type, BigDecimal amount,
+                               LocalDateTime timestamp, BigDecimal balanceAfter) {
         this.type = type;
         this.amount = amount;
         this.timestamp = timestamp;
@@ -29,7 +30,7 @@ public class TransactionResponse {
     }
 
     public TransactionType getType() { return type; }
-    public double getAmount() { return amount; }
+    public BigDecimal getAmount() { return amount; }
     public LocalDateTime getTimestamp() { return timestamp; }
-    public double getBalanceAfter() { return balanceAfter; }
+    public BigDecimal getBalanceAfter() { return balanceAfter; }
 }

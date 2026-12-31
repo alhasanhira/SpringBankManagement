@@ -4,6 +4,7 @@ import com.alhasanhira.BankManagementApi.enums.TransactionType;
 import com.alhasanhira.BankManagementApi.exception.InsufficientFundsException;
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -20,8 +21,8 @@ public abstract class BankAccount {
     @Column(name = "account_number", nullable = false, unique = true)
     private String accountNumber;
 
-    @Column(nullable = false)
-    private double balance;
+    @Column(nullable = false, precision = 19, scale = 2)
+    private BigDecimal balance = BigDecimal.ZERO;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "customer_id", nullable = false)
@@ -38,17 +39,17 @@ public abstract class BankAccount {
         this.accountNumber = "ACC" + ThreadLocalRandom.current().nextLong(1_000_000_000L, 10_000_000_000L);
     }
 
-    public void deposit(double amount) {
-        balance += amount;
+    public void deposit(BigDecimal amount) {
+        balance = balance.add(amount);
         transactionHistory.add(new Transaction(TransactionType.DEPOSIT, amount, balance));
         afterDeposit(amount);
     }
 
-    public void withdraw(double amount) {
-        if (amount > balance) {
+    public void withdraw(BigDecimal amount) {
+        if (amount.compareTo(balance) > 0) {
             throw new InsufficientFundsException("Insufficient funds for withdrawal");
         }
-        balance -= amount;
+        balance = balance.subtract(amount);
         transactionHistory.add(new Transaction(TransactionType.WITHDRAW, amount, balance));
     }
 
@@ -57,16 +58,16 @@ public abstract class BankAccount {
                 "Interest is not supported for " + getAccountType() + " accounts");
     }
 
-    protected void recordInterest(double amount) {
-        balance += amount;
+    protected void recordInterest(BigDecimal amount) {
+        balance = balance.add(amount);
         transactionHistory.add(new Transaction(TransactionType.INTEREST, amount, balance));
     }
 
-    protected void afterDeposit(double amount) {
+    protected void afterDeposit(BigDecimal amount) {
         // hook: subclasses can react to a deposit
     }
 
-    protected void setBalance(double balance) {
+    protected void setBalance(BigDecimal balance) {
         this.balance = balance;
     }
 
@@ -74,7 +75,7 @@ public abstract class BankAccount {
 
     public Long getId() { return id; }
     public String getAccountNumber() { return accountNumber; }
-    public double getBalance() { return balance; }
+    public BigDecimal getBalance() { return balance; }
     public Customer getOwner() { return owner; }
     public List<Transaction> getTransactionHistory() { return transactionHistory; }
 }

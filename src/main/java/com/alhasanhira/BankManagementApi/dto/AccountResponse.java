@@ -4,18 +4,19 @@ import com.alhasanhira.BankManagementApi.model.BankAccount;
 import com.alhasanhira.BankManagementApi.model.FixedDepositAccount;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class AccountResponse {
     private final String accountNumber;
     private final String accountType;
-    private final double balance;
+    private final BigDecimal balance;
     private final Long ownerId;
     private final String ownerName;
     private final LocalDate maturityDate;
 
-    public AccountResponse(String accountNumber, String accountType, double balance,
+    public AccountResponse(String accountNumber, String accountType, BigDecimal balance,
                            Long ownerId, String ownerName, LocalDate maturityDate) {
         this.accountNumber = accountNumber;
         this.accountType = accountType;
@@ -42,7 +43,7 @@ public class AccountResponse {
 
     public String getAccountNumber() { return accountNumber; }
     public String getAccountType() { return accountType; }
-    public double getBalance() { return balance; }
+    public BigDecimal getBalance() { return balance; }
     public Long getOwnerId() { return ownerId; }
     public String getOwnerName() { return ownerName; }
     public LocalDate getMaturityDate() { return maturityDate; }

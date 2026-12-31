@@ -8,6 +8,7 @@ import com.alhasanhira.BankManagementApi.repository.AccountRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -35,9 +36,9 @@ public class AccountService {
         Customer customer = customerService.findCustomer(customerId);
 
         BankAccount account = switch (type) {
-            case SAVINGS -> new SavingsAccount(customer, 0.03);
-            case CHECKING -> new CheckingAccount(customer, 100);
-            case FIXED_DEPOSIT -> new FixedDepositAccount(customer, 0.05,
+            case SAVINGS -> new SavingsAccount(customer, new BigDecimal("0.03"));
+            case CHECKING -> new CheckingAccount(customer, new BigDecimal("100"));
+            case FIXED_DEPOSIT -> new FixedDepositAccount(customer, new BigDecimal("0.05"),
                     maturityDate != null ? maturityDate : LocalDate.now().plusYears(1));
         };
 
@@ -50,7 +51,7 @@ public class AccountService {
     }
 
     @Transactional
-    public Transaction applyTransaction(String accountNumber, TransactionType type, double amount) {
+    public Transaction applyTransaction(String accountNumber, TransactionType type, BigDecimal amount) {
         BankAccount account = findAccount(accountNumber);
 
         switch (type) {

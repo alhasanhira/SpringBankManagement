@@ -3,6 +3,7 @@ package com.alhasanhira.BankManagementApi.model;
 import com.alhasanhira.BankManagementApi.enums.TransactionType;
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -18,17 +19,17 @@ public class Transaction {
     private TransactionType type;
 
     @Column(nullable = false)
-    private double amount;
+    private BigDecimal amount;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime timestamp;
 
     @Column(name = "balance_after", nullable = false)
-    private double balanceAfter;
+    private BigDecimal balanceAfter;
 
     protected Transaction() { }
 
-    public Transaction(TransactionType type, double amount, double balanceAfter) {
+    public Transaction(TransactionType type, BigDecimal amount, BigDecimal balanceAfter) {
         this.type = type;
         this.amount = amount;
         this.balanceAfter = balanceAfter;
@@ -37,9 +38,9 @@ public class Transaction {
 
     public Long getId() { return id; }
     public TransactionType getType() { return type; }
-    public double getAmount() { return amount; }
+    public BigDecimal getAmount() { return amount; }
     public LocalDateTime getTimestamp() { return timestamp; }
-    public double getBalanceAfter() { return balanceAfter; }
+    public BigDecimal getBalanceAfter() { return balanceAfter; }
 
     @Override
     public String toString() {
